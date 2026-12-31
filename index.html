@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Maceió da Família Melo Messias</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Ideias de praias, restaurantes, passeios e pontos turísticos para montar a viagem do nosso jeito.">
+<meta name="theme-color" content="#1fb8b3">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231fb8b3'/%3E%3Cpath d='M15 5v17H6zM17 9l8 13h-8z' fill='%23fff'/%3E%3Cpath d='M5 24h22l-3 4H8z' fill='%23ff5a4f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="capa">
+  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Jangadas%20na%20Praia%20de%20Paju%C3%A7ara.jpg?width=1280" alt="Jangadas coloridas na areia da Pajuçara">
+  <div class="capa-txt">
+    <h1>Maceió da Família Melo Messias</h1>
+    <p>31 de dezembro a 6 de janeiro. Aqui só tem ideia: quem monta o dia são vocês.</p>
+  </div>
+</header>
+<nav class="abas" aria-label="Seções">
+  <a href="#dias">Dias</a><a href="#explorar">Explorar</a><a href="#lista">Nossa lista <b id="conta"></b></a><a href="#avisos">Avisos</a>
+</nav>
+<main>
+  <section id="v-dias">
+    <div class="dias" id="dias-bt" role="group" aria-label="Escolha o dia"></div>
+    <div id="dia"></div>
+  </section>
+
+  <section id="v-explorar" hidden>
+    <h2>O que tem para fazer</h2>
+    <label class="busca"><span>Buscar</span><input id="q" type="search" placeholder="Ex.: camarão, lagoa, Francês" autocomplete="off"></label>
+    <div class="chips" id="tipos" role="group" aria-label="Tipo"></div>
+    <div class="chips fino" id="filtros" role="group" aria-label="Filtros"></div>
+    <p id="qtd" aria-live="polite"></p>
+    <div class="grade" id="grade"></div>
+  </section>
+
+  <section id="v-lista" hidden>
+    <h2>Nossa lista</h2>
+    <div id="recebida"></div>
+    <div id="lista"></div>
+  </section>
+
+  <section id="v-avisos" hidden>
+    <h2>Bom saber antes de sair</h2>
+    <div class="avisos" id="avisos"></div>
+    <h2>De onde vieram as dicas</h2>
+    <p>Pesquisa feita em 31 de dezembro de 2026. Preços e horários podem mudar: confirmem antes de ir.</p>
+    <ul id="fontes"></ul>
+    <details><summary>Créditos das fotos</summary><ul id="creditos"></ul></details>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<script src="dados.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
