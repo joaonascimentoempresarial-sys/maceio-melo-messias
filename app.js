@@ -18,14 +18,14 @@ function cartao(id) {
   const topo = i.f ? '<div class="foto"><img loading="lazy" src="' + foto(i.f, 640) + '" alt="' + (i.t === 'noite' ? 'Orla de Maceió' : i.n) + '">' + bt + '</div>'
     : '<div class="foto sem">' + (i.cozinha || TIPOS[i.t]) + bt + '</div>';
   const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((i.t === 'comer' ? 'Restaurante ' : '') + i.n + ' ' + i.onde.split(',')[0] + ' Alagoas');
-  return '<div class="item">' + topo + '<div class="corpo"><h3>' + i.n + '</h3><p class="onde">' + i.onde + '</p>' + (i.nota ? '<p class="nota">' + i.nota + '</p>' : '') +
+  return '<div class="item">' + topo + '<div class="corpo">' + (i.tags.includes('pedido') ? '<span class="ped">Pedido da família</span>' : '') + '<h3>' + i.n + '</h3><p class="onde">' + i.onde + '</p>' + (i.nota ? '<p class="nota">' + i.nota + '</p>' : '') +
     '<p>' + i.x + '</p><p class="dica">' + i.d + '</p><p class="preco">' + i.preco + '</p><p class="links"><a target="_blank" rel="noopener" href="' + mapa + '">Ver no mapa</a><a target="_blank" rel="noopener" href="' + FONTES[i.s][1] + '">Fonte</a></p></div></div>';
 }
 
 function hora(h) { const p = h.split(':'); return +p[0] + p[1] / 60; }
 function curva(d) {
   const n = DIAS.indexOf(d), ant = n ? DIAS[n - 1].mare.slice(-1)[0] : ANTES, dep = n < 6 ? DIAS[n + 1].mare[0] : DEPOIS;
-  const p = [[hora(ant[0]) - 24, ant[1]]].concat(d.mare.map(function (m) { return [hora(m[0]), m[1]]; }), [[hora(dep[0]) + 24, dep[1]]]);
+  const p = [[hora(ant[0]) - 24, ant[1]]].concat(d.mare.map(function (m) { return [hora(m[0]), m[1]]; }), d.noite ? [[hora(d.noite[0]), d.noite[1]]] : [], [[hora(dep[0]) + 24, dep[1]]]); // d.noite: alta estimada, sem rótulo
   const W = $('#dia').clientWidth || 360, H = W > 800 ? 230 : 190, X = function (h) { return h / 24 * W; }, Y = function (a) { return H - 34 - a / 2 * (H - 78); };
   let pts = '';
   for (let k = 0; k < p.length - 1; k++) for (let s = 0; s <= 24; s++) {
@@ -89,7 +89,7 @@ function tela() {
   document.querySelectorAll('.abas a').forEach(function (a) { if (a.hash === '#' + h) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (h === 'dias') verDia(); if (h === 'explorar') verGrade(); if (h === 'lista') { verRecebida(); verLista(); }
 }
-function subir() { const t = $('.abas').offsetTop, c = $('.capa').offsetHeight; if (scrollY > c) scrollTo(0, c); }
+function subir() { const c = $('.capa').offsetHeight; if (scrollY > c) scrollTo(0, c); }
 
 document.addEventListener('click', function (e) {
   const b = e.target.closest('button'); if (!b) return; const s = b.dataset;
@@ -99,6 +99,8 @@ document.addEventListener('click', function (e) {
   else if ('tipo' in s) { tipo = s.tipo; verGrade(); $('[data-tipo="' + tipo + '"]').focus(); }
   else if (s.filtro) { filtros = filtros.includes(s.filtro) ? filtros.filter(function (f) { return f !== s.filtro; }) : filtros.concat(s.filtro); verGrade(); $('[data-filtro="' + s.filtro + '"]').focus(); }
   else if (s.tirar) { delete salvos[s.tirar]; guardar(); verLista(); }
+  else if (s.ir) { dia = s.ir; verDia(); $('.esc').scrollIntoView(); }
+  else if (b.id === 'todos') { PEDIDOS.forEach(function (p) { p[1].forEach(function (i) { if (!(i in salvos)) salvos[i] = p[0]; }); }); guardar(); verLista(); verDia(); aviso('Guardados na lista, já com o dia'); }
   else if (b.id === 'sortear') { const l = ITENS.filter(function (i) { return i.t !== 'noite' && i.t !== 'comer' && i.tags.includes('semmare') && i.id !== sorteado && !(dia === '6' && i.id === 'roda'); }); sorteado = l[Math.floor(Math.random() * l.length)].id; $('#saiu').innerHTML = cartao(sorteado); }
   else if (b.id === 'juntar') { Object.keys(recebida).forEach(function (i) { if (!(i in salvos)) salvos[i] = recebida[i]; }); guardar(); verRecebida(); verLista(); aviso('Lista juntada'); }
   else if (b.id === 'copiar') { navigator.clipboard.writeText(link()).then(function () { aviso('Link copiado'); }, function () { aviso('Não deu para copiar. Usem o botão do WhatsApp.'); }); }
@@ -108,6 +110,7 @@ $('#q').addEventListener('input', verGrade);
 addEventListener('hashchange', function () { tela(); subir(); });
 let larg = innerWidth; addEventListener('resize', function () { if (innerWidth !== larg) { larg = innerWidth; if (!$('#v-dias').hidden) $('.mare').innerHTML = curva(DIAS.find(function (x) { return x.k === dia; })); } });
 
+$('#pedidos').innerHTML = PEDIDOS.map(function (p) { const d = DIAS.find(function (x) { return x.k === p[0]; }); return '<li><button data-ir="' + p[0] + '"><i><b>' + p[0] + '</b>' + d.s + '</i><span><strong>' + p[1].map(function (i) { return por[i].n; }).join(' e ') + '</strong>' + p[2] + '</span></button></li>'; }).join('');
 $('#avisos').innerHTML = AVISOS.map(function (a) { return '<article><h3>' + a[0] + '</h3><p>' + a[1] + '</p><a target="_blank" rel="noopener" href="' + FONTES[a[2]][1] + '">' + FONTES[a[2]][0] + '</a></article>'; }).join('');
 $('#fontes').innerHTML = Object.values(FONTES).map(function (f) { return '<li><a target="_blank" rel="noopener" href="' + f[1] + '">' + f[0] + '</a></li>'; }).join('');
 $('#creditos').innerHTML = Object.values(FOTOS).map(function (f) { return '<li><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f[0].replace(/ /g, '_')) + '">' + f[0].replace(/\.\w+$/, '') + '</a>, ' + f[1] + ', ' + f[2] + '</li>'; }).join('');

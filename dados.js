@@ -11,6 +11,7 @@ const FONTES = {
   bell: ['Tribuna Hoje, Bell Marques em 1º/1', 'https://tribunahoje.com/noticias/cidades/2026/11/21/199400-bell-marques-e-anunciado-como-atracao-para-o-primeiro-dia-de-2027-na-orla-de-maceio'],
   agua: ['Tribuna do Sertão, boletim IMA 51/2026', 'https://www.tribunadosertao.com.br/alagoas/2026/12/30/1055896-reveillon-em-alagoas-veja-os-dez-pontos-improprios-para-banho-no-ultimo-boletim-do-ima'],
   mare: ['Marinha do Brasil, tábuas de maré 2027', 'https://www.marinha.mil.br/chm/tabuas-de-mare-2027'],
+  vila: ['Prefeitura de Maceió, Vilas dos Sabores', 'https://maceio.al.gov.br/noticias/gp/prefeitura-de-maceio-entrega-vila-dos-sabores-e-beneficia-mais-de-200-ambulantes'],
   museu: ['Maceió Atlantic, história e city tour', 'https://maceioatlantic.com/blog/city-tour-conhecendo-a-historia-e-cultura-de-maceio/']
 };
 
@@ -42,7 +43,17 @@ const FOTOS = {
 };
 
 const TIPOS = { praia: 'Praias', comer: 'Restaurantes', ponto: 'Pontos turísticos', passeio: 'Passeios', noite: 'Festa e noite' };
-const FILTROS = { perto: 'Perto da orla', crianca: 'Bom com crianças', gratis: 'De graça', semmare: 'Não depende da maré', chuva: 'Serve com chuva' };
+// lugares pedidos pela família: [dia sugerido, ids, motivo]
+const PEDIDOS = [
+  ['31', ['feirinha', 'vila'], 'Ficam lado a lado, na orla. Bom para o dia da chegada, antes dos bloqueios das 16h.'],
+  ['1', ['frances'], 'Dá para tomar banho mesmo com a maré alta.'],
+  ['2', ['gunga'], 'Não depende da maré. Saiam cedo, porque é sábado.'],
+  ['3', ['ipioca'], 'Perto, para um domingo tranquilo em beach club.'],
+  ['4', ['milagres'], 'Menor chance de chuva da semana, para o passeio de dia inteiro.'],
+  ['5', ['maragogi'], 'Primeira manhã com maré boa para as piscinas: 0,46 m às 8h25. Saída de madrugada.'],
+  ['6', ['jangada'], 'Melhor maré da viagem, 0,40 m às 9h02, e sai da própria orla.']
+];
+const FILTROS = { pedido: 'Pedidos da família', perto: 'Perto da orla', crianca: 'Bom com crianças', gratis: 'De graça', semmare: 'Não depende da maré', chuva: 'Serve com chuva' };
 
 // id, tipo, nome, foto, onde, preço, texto, dica (atenção), tags, mapa, fonte
 const ITENS = [
@@ -74,14 +85,14 @@ const ITENS = [
     x: 'Praia selvagem, com falésias coloridas. Vale pelas fotos e pelo passeio de jipe saindo de Paripueira.',
     d: 'Opiniões divididas: tem ondas, pouca estrutura, e há quem ache que não compensa.', tags: ['semmare'], s: 'viciada' },
 
-  { id: 'jangada', t: 'passeio', n: 'Piscinas naturais da Pajuçara', f: 'jangadas', onde: 'Saída da praia da Pajuçara', preco: 'Referência de 2025: R$ 70 a R$ 80 por pessoa',
+  { id: 'jangada', t: 'passeio', n: 'Praia da Pajuçara e piscinas naturais', f: 'jangadas', onde: 'Saída da praia da Pajuçara', preco: 'Referência de 2025: R$ 70 a R$ 80 por pessoa',
     x: 'O clássico da cidade: a jangada vai até as piscinas, a 2 km da praia, em um passeio de cerca de 2 horas. Peçam a piscina do Aquário, a mais transparente.',
     d: 'Só compensa com maré de até 0,5 m. Na viagem, isso acontece na manhã dos dias 5 e 6.', tags: ['perto', 'crianca'], s: 'roteiro' },
   { id: 'ilhas', t: 'passeio', n: 'Passeio das 9 ilhas', f: 'lagoa', onde: 'Pontal da Barra, Lagoa Mundaú', preco: 'R$ 140 com almoço; até 4 anos não paga',
     x: 'Catamarã pelas lagoas, com parada para banho e pôr do sol na volta. O coletivo saía às 12h20 e voltava às 18h.',
     d: 'Confirmem horário e vagas: é semana de alta temporada.', tags: ['crianca', 'semmare'], s: 'roteiro' },
-  { id: 'maragogi', t: 'passeio', n: 'Galés de Maragogi', f: 'maragogi', onde: '128 km (uns 2h10)', preco: 'Excursão R$ 120 + catamarã R$ 140',
-    x: 'As piscinas mais famosas do estado, cheias de peixes.',
+  { id: 'maragogi', t: 'passeio', n: 'Maragogi', f: 'maragogi', onde: '128 km (uns 2h10)', preco: 'Excursão R$ 120 + catamarã R$ 140',
+    x: 'As Galés são as piscinas naturais mais famosas do estado, cheias de peixes.',
     d: 'Dia de até 14 horas e vagas limitadas. Com a baixa às 8h25 no dia 5 e às 9h02 no dia 6, só saindo de madrugada.', tags: [], s: 'roteiro' },
   { id: 'milagres', t: 'passeio', n: 'São Miguel dos Milagres', f: 'milagres', onde: '92 km (uns 1h40)', preco: 'Excursão a partir de R$ 120; jangada R$ 75 a R$ 80',
     x: 'Praias calmas e com cara de vila, como Toque, Marceneiro e, um pouco adiante, Patacho.',
@@ -123,6 +134,8 @@ const ITENS = [
 
   { id: 'janga', t: 'comer', n: 'Janga Praia', onde: 'Ponta Verde', preco: 'Entradas desde R$ 54; pratos para dois até R$ 170', cozinha: 'Frutos do mar', nota: '4,9 no Tripadvisor, mais de 10 mil avaliações',
     x: 'O nome mais repetido nas listas. Peçam o camarão empanado e a cocada de forno com sorvete.', d: 'Almoço até 16h e jantar a partir das 18h30. Reservem.', tags: ['perto', 'crianca', 'semmare', 'chuva'], s: 'comer' },
+  { id: 'vila', t: 'comer', n: 'Vila dos Sabores', onde: 'Pajuçara, junto da Feirinha', preco: 'Varia por banca', cozinha: 'Comida de rua e doces', nota: null,
+    x: 'Novidade de outubro de 2026: as bancas dos ambulantes da orla agora ficam reunidas em espaços próprios, em três pontos da Pajuçara. Cada um escolhe o seu lanche.', d: 'Todo dia, das 10h às 22h. No dia 31, confirmem: a orla tem bloqueios a partir das 16h.', tags: ['perto', 'crianca', 'semmare'], s: 'vila' },
   { id: 'bodega', t: 'comer', n: 'Bodega do Sertão', onde: 'Jatiúca', preco: 'Buffet R$ 109 o quilo; pratos desde R$ 25', cozinha: 'Nordestina', nota: null,
     x: 'Carne de sol, tapiocas e decoração de sertão. Um favorito de quem avaliou pela comida e pelo preço.', d: 'No fim de semana costuma ter fila. Cheguem cedo.', tags: ['perto', 'crianca', 'semmare', 'chuva'], s: 'comer' },
   { id: 'imperador', t: 'comer', n: 'Imperador dos Camarões', onde: 'Pajuçara', preco: 'R$ 25 a R$ 90', cozinha: 'Camarão', nota: null,
@@ -159,16 +172,17 @@ const ITENS = [
 ];
 
 // marés: [hora, altura]; clima: previsão consultada em 31/12
+PEDIDOS.forEach(function (p) { ITENS.forEach(function (i) { if (p[1].includes(i.id)) i.tags.push('pedido'); }); });
 const DIAS = [
-  { k: '31', d: '31/12', s: 'qui', nome: 'Quinta, 31 de dezembro', min: 25, max: 30, chuva: 35, mare: [['03:38', 0.72], ['09:46', 1.71], ['16:05', 0.81]],
+  { k: '31', d: '31/12', s: 'qui', nome: 'Quinta, 31 de dezembro', min: 25, max: 30, chuva: 35, mare: [['03:38', 0.72], ['09:46', 1.71], ['16:05', 0.81]], noite: ['22:15', 1.65],
     r: 'Dia de chegar, passear por perto e escolher onde ver os fogos.', ideias: [
-      ['Chegada sem pressa', 'Tudo a pé pela orla, voltando cedo para descansar antes da virada.', ['feirinha', 'roda', 'imperador', 'fogos']],
+      ['Chegada sem pressa', 'Tudo a pé pela orla, voltando cedo para descansar antes da virada.', ['feirinha', 'vila', 'roda', 'fogos']],
       ['Praia de dia, festa à noite', 'Dá para ir ao Francês de manhã. Voltem antes das 16h, quando a orla começa a fechar.', ['frances', 'fogos']],
       ['Virada mais calma', 'Jantar cedo perto da hospedagem e sair só para os fogos. Liguem hoje: muitas casas mudam horário e cardápio.', ['corais', 'janga', 'bodega', 'fogos']]] },
   { k: '1', d: '01/01', s: 'sex', nome: 'Sexta, 1º de janeiro', min: 25, max: 30, chuva: 30, mare: [['04:49', 0.66], ['10:55', 1.50], ['17:12', 0.67], ['23:29', 1.55]],
     r: 'Maré ruim para piscinas naturais. Melhor uma praia que funciona com o mar cheio.', ideias: [
       ['Acordar tarde e ir ao Francês', 'Praia protegida e almoço sem hora na beira da lagoa.', ['frances', 'massagueira']],
-      ['Axé na orla', 'Manhã leve e tarde de trio elétrico. Decidam um ponto de encontro.', ['jatiuca', 'bell', 'tapioca']],
+      ['Axé na orla', 'Manhã leve e tarde de trio elétrico. Decidam um ponto de encontro.', ['jatiuca', 'bell', 'vila']],
       ['Longe da muvuca', 'Beach club com cadeira, sombra e chuveiro no litoral norte.', ['ipioca', 'grazie']]] },
   { k: '2', d: '02/01', s: 'sáb', nome: 'Sábado, 2 de janeiro', min: 25, max: 30, chuva: 55, mare: [['06:01', 0.66], ['12:01', 1.53], ['18:27', 0.62]],
     r: 'Maré alta ao meio-dia. Litoral sul ou lagoa rendem mais que as piscinas.', ideias: [

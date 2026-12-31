@@ -3,7 +3,7 @@
 html{scroll-padding-top:64px}
 body{margin:0;background:#fff;color:var(--tinta);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:'Bagel Fat One',Figtree,sans-serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
-h2{font-size:30px}h3{font-size:21px}p{margin:0}a{color:inherit}
+h2{font-size:30px}h2+p{margin-top:8px}h3{font-size:21px}p{margin:0}a{color:inherit}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid var(--coral);outline-offset:2px}
 [hidden]{display:none!important}
@@ -22,6 +22,14 @@ main{max-width:1120px;margin:0 auto;padding:20px 16px 72px}
 .abas b{display:inline-block;min-width:20px;padding:0 5px;border-radius:10px;background:var(--fundo);color:#fff;font-size:13px;line-height:20px}
 .abas b:empty{display:none}
 
+.pedidos{display:grid;gap:12px;margin-bottom:34px}
+.pedidos p{max-width:65ch}.esc{margin-bottom:12px}
+#pedidos{list-style:none;margin:2px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 28px}
+#pedidos button{width:100%;border:0;border-bottom:1.5px solid var(--linha);background:none;text-align:left;display:grid;grid-template-columns:50px 1fr;gap:12px;padding:11px 0;align-items:center}
+#pedidos i{font-style:normal;text-align:center;background:var(--sol);border-radius:12px;padding:6px 0;font-size:13px;line-height:1.15}
+#pedidos i b{display:block;font:400 21px/1.1 'Bagel Fat One',Figtree,sans-serif}
+#pedidos strong{display:block;font-size:17px}#pedidos span{font-size:15px}
+.ped{justify-self:start;background:var(--sol);border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700}
 .dias{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .dias button{border:0;border-radius:12px;background:var(--raso);padding:8px 0 7px;font-size:13px;line-height:1.2;position:relative}
 .dias b{display:block;font:400 21px/1.1 'Bagel Fat One',Figtree,sans-serif}
