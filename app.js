@@ -15,12 +15,22 @@ function foto(f, w) { return 'https://commons.wikimedia.org/wiki/Special:FilePat
 function cartao(id) {
   const i = por[id], on = id in salvos;
   const bt = '<button class="quero" data-quero="' + id + '" aria-pressed="' + on + '" aria-label="Guardar ' + i.n + ' na lista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.3A4.6 4.6 0 0 1 12 6.8a4.6 4.6 0 0 1 8.5 2.5c0 6.1-8.5 11.2-8.5 11.2z"/></svg></button>';
-  const topo = i.f ? '<div class="foto"><img loading="lazy" src="' + foto(i.f, 640) + '" alt="' + (i.t === 'noite' ? 'Orla de Maceió' : i.n) + '">' + bt + '</div>'
+  const g = GOOGLE[id], temPano = g && g[0] !== null;
+  const topo = temPano && !i.f ? '<div class="foto pano" data-pano="' + id + '"><button class="g360" data-girar="' + id + '">Girar 360°</button>' + bt + '</div>' : i.f ? '<div class="foto"><img loading="lazy" src="' + foto(i.f, 640) + '" alt="' + (i.t === 'noite' ? 'Orla de Maceió' : i.n) + '">' + (temPano ? '<button class="g360" data-abrir="' + id + '">Ver em 360° no Google</button>' : '') + bt + '</div>'
     : '<div class="foto sem">' + (i.cozinha || TIPOS[i.t]) + bt + '</div>';
-  const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((i.t === 'comer' ? 'Restaurante ' : '') + i.n + ' ' + i.onde.split(',')[0] + ' Alagoas');
-  return '<div class="item">' + topo + '<div class="corpo">' + (i.tags.includes('pedido') ? '<span class="ped">Pedido da família</span>' : '') + '<h3>' + i.n + '</h3><p class="onde">' + i.onde + '</p>' + (i.nota ? '<p class="nota">' + i.nota + '</p>' : '') +
-    '<p>' + i.x + '</p><p class="dica">' + i.d + '</p><p class="preco">' + i.preco + '</p><p class="links"><a target="_blank" rel="noopener" href="' + mapa + '">Ver no mapa</a><a target="_blank" rel="noopener" href="' + FONTES[i.s][1] + '">Fonte</a></p></div></div>';
+  const mapa = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent((i.t === 'comer' ? 'Restaurante ' : '') + i.n + ' ' + i.onde.split(',')[0] + ' Alagoas') + (g && g[3] ? '&query_place_id=' + g[3] : '');
+  return '<div class="item">' + topo + '<div class="corpo">' + (i.tags.includes('pedido') ? '<span class="ped">Pedido da família</span>' : i.tags.includes('video') ? '<span class="ped vid">Do vídeo</span>' : '') + '<h3>' + i.n + '</h3><p class="onde">' + i.onde + '</p>' + (i.nota ? '<p class="nota">' + i.nota + '</p>' : '') +
+    '<p>' + i.x + '</p><p class="dica">' + i.d + '</p><p class="preco">' + i.preco + '</p><p class="links"><a target="_blank" rel="noopener" href="' + mapa + '">' + (i.t === 'comer' || i.t === 'praia' || g ? 'Fotos e mapa no Google' : 'Ver no mapa') + '</a><a target="_blank" rel="noopener" href="' + FONTES[i.s][1] + '">Fonte</a></p></div></div>';
 }
+
+// panoramas do Google: carregam só enquanto aparecem na tela
+function pano(id) { const g = GOOGLE[id]; return '<iframe title="Panorama do Google: ' + por[id].n + '" allowfullscreen src="https://maps.google.com/maps?layer=c&cbll=' + g[0] + ',' + g[1] + '&cbp=11,' + g[2] + ',0,0,0&output=svembed&hl=pt-BR"></iframe>'; }
+const olho = new IntersectionObserver(function (l) { l.forEach(function (e) {
+  const c = e.target, f = c.querySelector('iframe');
+  if (e.isIntersecting && !f) c.insertAdjacentHTML('afterbegin', pano(c.dataset.pano));
+  else if (!e.isIntersecting && f) { f.remove(); c.classList.remove('livre'); const b = c.querySelector('.g360'); if (b) b.hidden = false; }
+}); }, { threshold: 0.15 });
+new MutationObserver(function () { document.querySelectorAll('[data-pano]:not([data-ok])').forEach(function (c) { c.dataset.ok = 1; olho.observe(c); }); }).observe($('main'), { childList: true, subtree: true });
 
 function hora(h) { const p = h.split(':'); return +p[0] + p[1] / 60; }
 function curva(d) {
@@ -99,6 +109,8 @@ document.addEventListener('click', function (e) {
   else if ('tipo' in s) { tipo = s.tipo; verGrade(); $('[data-tipo="' + tipo + '"]').focus(); }
   else if (s.filtro) { filtros = filtros.includes(s.filtro) ? filtros.filter(function (f) { return f !== s.filtro; }) : filtros.concat(s.filtro); verGrade(); $('[data-filtro="' + s.filtro + '"]').focus(); }
   else if (s.tirar) { delete salvos[s.tirar]; guardar(); verLista(); }
+  else if (s.girar) { b.closest('.foto').classList.add('livre'); b.hidden = true; }
+  else if (s.abrir) { const f = b.closest('.foto'); f.classList.add('pano', 'livre'); f.insertAdjacentHTML('beforeend', pano(s.abrir)); f.append(f.querySelector('.quero')); b.remove(); }
   else if (s.ir) { dia = s.ir; verDia(); $('.esc').scrollIntoView(); }
   else if (b.id === 'todos') { PEDIDOS.forEach(function (p) { p[1].forEach(function (i) { if (!(i in salvos)) salvos[i] = p[0]; }); }); guardar(); verLista(); verDia(); aviso('Guardados na lista, já com o dia'); }
   else if (b.id === 'sortear') { const l = ITENS.filter(function (i) { return i.t !== 'noite' && i.t !== 'comer' && i.tags.includes('semmare') && i.id !== sorteado && !(dia === '6' && i.id === 'roda'); }); sorteado = l[Math.floor(Math.random() * l.length)].id; $('#saiu').innerHTML = cartao(sorteado); }
@@ -110,7 +122,7 @@ $('#q').addEventListener('input', verGrade);
 addEventListener('hashchange', function () { tela(); subir(); });
 let larg = innerWidth; addEventListener('resize', function () { if (innerWidth !== larg) { larg = innerWidth; if (!$('#v-dias').hidden) $('.mare').innerHTML = curva(DIAS.find(function (x) { return x.k === dia; })); } });
 
-$('#pedidos').innerHTML = PEDIDOS.map(function (p) { const d = DIAS.find(function (x) { return x.k === p[0]; }); return '<li><button data-ir="' + p[0] + '"><i><b>' + p[0] + '</b>' + d.s + '</i><span><strong>' + p[1].map(function (i) { return por[i].n; }).join(' e ') + '</strong>' + p[2] + '</span></button></li>'; }).join('');
+$('#pedidos').innerHTML = PEDIDOS.map(function (p) { const d = DIAS.find(function (x) { return x.k === p[0]; }); return '<li><button data-ir="' + p[0] + '"><i><b>' + p[0] + '</b>' + d.s + '</i><span><strong>' + p[1].map(function (i) { return por[i].n; }).join(', ').replace(/, ([^,]*)$/, ' e $1') + '</strong>' + p[2] + '</span></button></li>'; }).join('');
 $('#avisos').innerHTML = AVISOS.map(function (a) { return '<article><h3>' + a[0] + '</h3><p>' + a[1] + '</p><a target="_blank" rel="noopener" href="' + FONTES[a[2]][1] + '">' + FONTES[a[2]][0] + '</a></article>'; }).join('');
 $('#fontes').innerHTML = Object.values(FONTES).map(function (f) { return '<li><a target="_blank" rel="noopener" href="' + f[1] + '">' + f[0] + '</a></li>'; }).join('');
 $('#creditos').innerHTML = Object.values(FOTOS).map(function (f) { return '<li><a target="_blank" rel="noopener" href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(f[0].replace(/ /g, '_')) + '">' + f[0].replace(/\.\w+$/, '') + '</a>, ' + f[1] + ', ' + f[2] + '</li>'; }).join('');

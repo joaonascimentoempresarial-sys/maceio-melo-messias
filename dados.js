@@ -11,6 +11,9 @@ const FONTES = {
   bell: ['Tribuna Hoje, Bell Marques em 1º/1', 'https://tribunahoje.com/noticias/cidades/2026/11/21/199400-bell-marques-e-anunciado-como-atracao-para-o-primeiro-dia-de-2027-na-orla-de-maceio'],
   agua: ['Tribuna do Sertão, boletim IMA 51/2026', 'https://www.tribunadosertao.com.br/alagoas/2026/12/30/1055896-reveillon-em-alagoas-veja-os-dez-pontos-improprios-para-banho-no-ultimo-boletim-do-ima'],
   mare: ['Marinha do Brasil, tábuas de maré 2027', 'https://www.marinha.mil.br/chm/tabuas-de-mare-2027'],
+  google: ['Google Maps, horários consultados em 31/12', 'https://www.google.com/maps/search/restaurantes+Macei%C3%B3'],
+  video: ['Vídeo da família: 7 dias em Maceió, Black Viagens', 'https://www.tiktok.com/@black.viagens'],
+  quadri: ['Viagem Spot, passeios em Maceió', 'https://viagemspot.com/o-que-fazer-em-maceio/'],
   vila: ['Prefeitura de Maceió, Vilas dos Sabores', 'https://maceio.al.gov.br/noticias/gp/prefeitura-de-maceio-entrega-vila-dos-sabores-e-beneficia-mais-de-200-ambulantes'],
   museu: ['Maceió Atlantic, história e city tour', 'https://maceioatlantic.com/blog/city-tour-conhecendo-a-historia-e-cultura-de-maceio/']
 };
@@ -29,6 +32,7 @@ const FOTOS = {
   paripueira: ['Praia de Paripueira-AL.jpg', 'Jessicadenielle', 'CC BY-SA 4.0'],
   barra: ['Barra de São Miguel - Alagoas - Brasil.jpg', 'Marinelson Almeida', 'CC BY-SA 4.0'],
   marape: ['Marco Ankosqui Dunas de Marape Maceio-AL (40808267692).jpg', 'Marco Ankosqui, MTur', 'domínio público'],
+  falesias: ['Praia do Gunga 140.jpg', 'Dario Sanches', 'CC BY-SA 2.0'],
   carro: ['Praia de Carro Quebrado - Alagoas (8417316215).jpg', 'Cícero R. C. Omena', 'CC BY 2.0'],
   milagres: ['Praia do Marceneiro - São Miguel dos Milagres (51729288329).jpg', 'Otávio Nogueira', 'CC BY 2.0'],
   maragogi: ['Sargentinho - Piscinas naturais de Maragogi - Alagoas.jpg', 'Beto Quissak', 'CC BY-SA 4.0'],
@@ -42,18 +46,50 @@ const FOTOS = {
   marechal: ['Convento e igreja são francisco Marechal Deodoro.jpg', 'Lucas Oriolo Rodrigues', 'CC BY-SA 4.0']
 };
 
+// Google Maps: [latitude, longitude, direção do panorama, place_id]; sem coordenada = só o link de fotos
+const GOOGLE = {
+  janga: [-9.6631816, -35.7055713, 0, 'ChIJYZ-hiwdFAQcRbCJKtUODoAg'],
+  bodega: [-9.6639925, -35.7105865, 0, 'ChIJq6bA35dFAQcRMPJgbID5oHc'],
+  imperador: [-9.6651959, -35.7099725, 0, 'ChIJe1GcpMlFAQcRuJ-ELGuVMNo'],
+  cheiro: [-9.6730022, -35.7169766, 0, 'ChIJobGWJ6pFAQcRw6aPoGflnV8'],
+  grazie: [-9.6693684, -35.715627, 0, 'ChIJf1SEaCFFAQcRXGYXPDl49ME'],
+  truck: [-9.6514731, -35.701181, 0, 'ChIJYQgEcI1FAQcRahJJB33VPXc'],
+  lopana: [-9.6638128, -35.7039438, 0, 'ChIJO_Cy3alFAQcR4u2an4gX-mw'],
+  wanchako: [-9.6559197, -35.6999124, 0, 'ChIJleZQhKJFAQcRCZwP9nwDDEM'],
+  salbrasa: [-9.6380136, -35.698671, 0, 'ChIJl7w_Ps1FAQcRheQYeJIJskY'],
+  luacheia: [-9.5853153, -35.662646, 0, 'ChIJ4yAvsjFHAQcRQoJKK_9-988'],
+  massagueira: [-9.7273695, -35.8407553, 0, 'ChIJi6bz2M1TAQcRs-HLZKTSB14'],
+  hibiscus: [-9.4986743, -35.5748099, 0, 'ChIJVRviVQQ-AQcRORsVuGhA5tA'],
+  divina: [null, null, 0, 'ChIJre4l4LZFAQcR0D7PTQmxoF4'],
+  vero: [null, null, 0, 'ChIJt9XexkFFAQcRRHXylBTNdrI'],
+  tapioca: [null, null, 0, 'ChIJRUSfF29FAQcRT4vMn_DwEEw'],
+  vila: [null, null, 0, 'ChIJeUy3PwBFAQcRiVZ6mRikk50'],
+  gunga: [-9.8593898, -35.9040769, 0, 'ChIJvTd8PrcABAcRkZoNifqZqpw'],
+  falesias: [-9.8981666, -35.9356916, 0, 'ChIJ28sXr8sABAcRHAtGVIKz9Wk'],
+  frances: [-9.7705, -35.8395, 0, 'ChIJxQBI72tUAQcRbrPl5G5vmf4'],
+  ipioca: [-9.4986743, -35.5748099, 180, ''],
+  paripueira: [-9.4663362, -35.5441532, 0, 'ChIJ-W_LmkkWAQcRXkc7iN-1NaA'],
+  barra: [-9.825153, -35.87907, 180, 'ChIJL7z6l3tVAQcRXfYp8I-3-qc'],
+  milagres: [-9.2584768, -35.3568259, 0, 'ChIJ6y54kf38AAcR92odp5yaKQM'],
+  maragogi: [-8.9712986, -35.1784421, 0, 'ChIJj38O6EhhAAcRIqK_hJS7CoM'],
+  marape: [-10.0477378, -36.0286261, 180, 'ChIJkUIwszwMBAcR0aCaqORx82Y'],
+  carro: [-9.3595581, -35.4744458, 90, 'ChIJS2arRPwbAQcRcbY33BU_RtI'],
+  verde: [-9.6655, -35.7005, 0, ''],
+  jangada: [-9.6675, -35.7125, 150, '']
+};
+
 const TIPOS = { praia: 'Praias', comer: 'Restaurantes', ponto: 'Pontos turísticos', passeio: 'Passeios', noite: 'Festa e noite' };
 // lugares pedidos pela família: [dia sugerido, ids, motivo]
 const PEDIDOS = [
-  ['31', ['feirinha', 'vila'], 'Ficam lado a lado, na orla. Bom para o dia da chegada, antes dos bloqueios das 16h.'],
-  ['1', ['frances'], 'Dá para tomar banho mesmo com a maré alta.'],
-  ['2', ['gunga'], 'Não depende da maré. Saiam cedo, porque é sábado.'],
-  ['3', ['ipioca'], 'Perto, para um domingo tranquilo em beach club.'],
+  ['31', ['verde', 'feirinha', 'vila'], 'Tudo na orla, para o dia da chegada, antes dos bloqueios das 16h.'],
+  ['1', ['frances', 'barra'], 'Francês funciona com maré alta. A Barra fica no mesmo caminho, como no vídeo.'],
+  ['2', ['gunga', 'falesias'], 'Não depende da maré. Saiam cedo, porque é sábado.'],
+  ['3', ['ipioca', 'hibiscus'], 'Perto da cidade, para um domingo de descanso.'],
   ['4', ['milagres'], 'Menor chance de chuva da semana, para o passeio de dia inteiro.'],
-  ['5', ['maragogi'], 'Primeira manhã com maré boa para as piscinas: 0,46 m às 8h25. Saída de madrugada.'],
+  ['5', ['maragogi'], 'Primeira manhã com maré boa para as piscinas: 0,46 m às 8h25. Saída de madrugada. Se não der, dia 6 é melhor ainda e dia 4 fica no limite.'],
   ['6', ['jangada'], 'Melhor maré da viagem, 0,40 m às 9h02, e sai da própria orla.']
 ];
-const FILTROS = { pedido: 'Pedidos da família', perto: 'Perto da orla', crianca: 'Bom com crianças', gratis: 'De graça', semmare: 'Não depende da maré', chuva: 'Serve com chuva' };
+const FILTROS = { pedido: 'Pedidos da família', video: 'Do vídeo', perto: 'Perto da orla', crianca: 'Bom com crianças', gratis: 'De graça', semmare: 'Não depende da maré', chuva: 'Serve com chuva' };
 
 // id, tipo, nome, foto, onde, preço, texto, dica (atenção), tags, mapa, fonte
 const ITENS = [
@@ -85,6 +121,12 @@ const ITENS = [
     x: 'Praia selvagem, com falésias coloridas. Vale pelas fotos e pelo passeio de jipe saindo de Paripueira.',
     d: 'Opiniões divididas: tem ondas, pouca estrutura, e há quem ache que não compensa.', tags: ['semmare'], s: 'viciada' },
 
+  { id: 'falesias', t: 'passeio', n: 'Falésias do Gunga de quadriciclo', f: 'falesias', onde: 'Saída da Praia do Gunga', preco: 'Quadriciclo R$ 150 a R$ 200; buggy R$ 75 por pessoa',
+    x: 'Trilha de areia ao lado do mar até os paredões vermelhos e alaranjados. É a dica do vídeo para o dia do Gunga.',
+    d: 'Fechem o preço e o tempo de passeio antes de sair, e levem dinheiro: nem todo bugueiro aceita cartão.', tags: ['semmare'], s: 'quadri' },
+  { id: 'hibiscus', t: 'passeio', n: 'Hibiscus Beach Club', f: null, onde: 'Praia de Ipioca', preco: 'R$ 100 por pessoa, sem virar consumo', cozinha: 'Beach club',
+    x: 'Piscinas, música ao vivo, espreguiçadeiras e praia larga na frente. É onde o vídeo sugere descansar em Ipioca.',
+    d: 'Funciona das 8h30 às 16h30, segundo o Google. Comida e sombra reservada são à parte, então perguntem os valores na entrada.', tags: ['crianca', 'semmare'], s: 'viciada' },
   { id: 'jangada', t: 'passeio', n: 'Praia da Pajuçara e piscinas naturais', f: 'jangadas', onde: 'Saída da praia da Pajuçara', preco: 'Referência de 2025: R$ 70 a R$ 80 por pessoa',
     x: 'O clássico da cidade: a jangada vai até as piscinas, a 2 km da praia, em um passeio de cerca de 2 horas. Peçam a piscina do Aquário, a mais transparente.',
     d: 'Só compensa com maré de até 0,5 m. Na viagem, isso acontece na manhã dos dias 5 e 6.', tags: ['perto', 'crianca'], s: 'roteiro' },
@@ -133,27 +175,27 @@ const ITENS = [
     d: 'Terça a domingo, 8h às 16h. Depois de chuva forte, liguem antes.', tags: ['crianca', 'semmare'], s: 'pontos' },
 
   { id: 'janga', t: 'comer', n: 'Janga Praia', onde: 'Ponta Verde', preco: 'Entradas desde R$ 54; pratos para dois até R$ 170', cozinha: 'Frutos do mar', nota: '4,9 no Tripadvisor, mais de 10 mil avaliações',
-    x: 'O nome mais repetido nas listas. Peçam o camarão empanado e a cocada de forno com sorvete.', d: 'Almoço até 16h e jantar a partir das 18h30. Reservem.', tags: ['perto', 'crianca', 'semmare', 'chuva'], s: 'comer' },
+    x: 'O nome mais repetido nas listas. Peçam o camarão empanado e a cocada de forno com sorvete.', d: 'No dia 31, só almoço, até 16h, segundo o Google. Nos outros dias, reservem.', tags: ['perto', 'crianca', 'semmare', 'chuva'], s: 'comer' },
   { id: 'vila', t: 'comer', n: 'Vila dos Sabores', onde: 'Pajuçara, junto da Feirinha', preco: 'Varia por banca', cozinha: 'Comida de rua e doces', nota: null,
     x: 'Novidade de outubro de 2026: as bancas dos ambulantes da orla agora ficam reunidas em espaços próprios, em três pontos da Pajuçara. Cada um escolhe o seu lanche.', d: 'Todo dia, das 10h às 22h. No dia 31, confirmem: a orla tem bloqueios a partir das 16h.', tags: ['perto', 'crianca', 'semmare'], s: 'vila' },
-  { id: 'bodega', t: 'comer', n: 'Bodega do Sertão', onde: 'Jatiúca', preco: 'Buffet R$ 109 o quilo; pratos desde R$ 25', cozinha: 'Nordestina', nota: null,
+  { id: 'bodega', t: 'comer', n: 'Bodega do Sertão', onde: 'Pajuçara', preco: 'Buffet R$ 109 o quilo; pratos desde R$ 25', cozinha: 'Nordestina', nota: null,
     x: 'Carne de sol, tapiocas e decoração de sertão. Um favorito de quem avaliou pela comida e pelo preço.', d: 'No fim de semana costuma ter fila. Cheguem cedo.', tags: ['perto', 'crianca', 'semmare', 'chuva'], s: 'comer' },
   { id: 'imperador', t: 'comer', n: 'Imperador dos Camarões', onde: 'Pajuçara', preco: 'R$ 25 a R$ 90', cozinha: 'Camarão', nota: null,
-    x: 'A casa do chiclete de camarão, prato com queijo que virou símbolo da cidade.', d: 'Também tem um quiosque na praia.', tags: ['perto', 'crianca', 'semmare', 'chuva'], s: 'comer' },
+    x: 'A casa do chiclete de camarão, prato com queijo que virou símbolo da cidade.', d: 'Fecha às terças, segundo o Google.', tags: ['perto', 'crianca', 'semmare', 'chuva'], s: 'comer' },
   { id: 'cheiro', t: 'comer', n: 'Cheiro da Terra', onde: 'Pajuçara', preco: 'Uns R$ 150 para dois', cozinha: 'Nordestina', nota: null,
     x: 'Forró ao vivo toda noite, lojinha de artesanato e espaço para crianças.', d: 'É animado e barulhento: bom para grupo, menos para conversar.', tags: ['perto', 'crianca', 'semmare', 'chuva'], s: 'comer' },
   { id: 'divina', t: 'comer', n: 'Divina Gula', onde: 'Jatiúca', preco: 'R$ 12 a R$ 130 para dois', cozinha: 'Mineira e nordestina', nota: null,
-    x: 'Mais de 30 anos de casa, com jardim e parquinho. Caldinho de feijão com torresmo para abrir.', d: 'Fecha às segundas.', tags: ['perto', 'crianca', 'semmare', 'chuva'], s: 'comer' },
+    x: 'Mais de 30 anos de casa, com jardim e parquinho. Caldinho de feijão com torresmo para abrir.', d: 'Abre todos os dias a partir das 11h30, segundo o Google.', tags: ['perto', 'crianca', 'semmare', 'chuva'], s: 'comer' },
   { id: 'grazie', t: 'comer', n: 'Grazie Pizza Napoletana', onde: 'Pajuçara', preco: 'A partir de uns R$ 30', cozinha: 'Pizza', nota: '4,9 no Tripadvisor, quase 2,9 mil avaliações',
     x: 'Pizza de massa napolitana, disputando o topo das avaliações da cidade.', d: 'Só jantar, a partir das 17h30.', tags: ['perto', 'crianca', 'semmare', 'chuva'], s: 'comer' },
   { id: 'vero', t: 'comer', n: 'Vero Pasta & Vino', onde: 'Pajuçara', preco: 'Faixa mais alta', cozinha: 'Italiana', nota: '4,9 no Tripadvisor, mais de 2 mil avaliações',
     x: 'Massas artesanais, para um jantar mais caprichado.', d: 'Confirmem horário e reserva com a casa.', tags: ['perto', 'semmare', 'chuva'], s: 'trip' },
   { id: 'truck', t: 'comer', n: 'TruckZone', onde: 'Jatiúca', preco: 'Uns R$ 30 por pessoa', cozinha: 'Food park', nota: null,
-    x: 'Cada um escolhe o seu: pizza, acarajé, mexicano, regional. Tem música ao vivo e área infantil.', d: 'Abre às 17h e fecha às terças.', tags: ['perto', 'crianca', 'semmare'], s: 'comer' },
+    x: 'Cada um escolhe o seu: pizza, acarajé, mexicano, regional. Tem música ao vivo e área infantil.', d: 'Abre no fim da tarde. Fechado no dia 31; às terças, confirmem.', tags: ['perto', 'crianca', 'semmare'], s: 'comer' },
   { id: 'tapioca', t: 'comer', n: 'Tapioca Maria Bonita', onde: 'Jatiúca', preco: 'Uns R$ 25', cozinha: 'Tapiocas e cuscuz', nota: null,
     x: 'Lanche da noite bom e barato, com recheios de carne de sol a camarão.', d: 'Das 16h30 às 22h.', tags: ['perto', 'crianca', 'semmare', 'chuva'], s: 'comer' },
   { id: 'lopana', t: 'comer', n: 'Lopana', onde: 'Areia da Ponta Verde', preco: 'Uns R$ 80 por pessoa', cozinha: 'Bar de praia', nota: null,
-    x: 'Polvo grelhado, pôr do sol e música na beira do mar.', d: 'Na alta temporada cobra entrada e couvert. Perguntem antes de sentar.', tags: ['perto', 'semmare'], s: 'comer' },
+    x: 'Polvo grelhado, pôr do sol e música na beira do mar.', d: 'Dia 31 até 18h e fechado no dia 1º, segundo o Google. Na alta temporada cobra entrada e couvert.', tags: ['perto', 'semmare'], s: 'comer' },
   { id: 'wanchako', t: 'comer', n: 'Wanchako', onde: 'Ponta Verde', preco: 'Faixa mais alta', cozinha: 'Peruana', nota: null,
     x: 'Ceviches em uma das casas mais citadas nas listas da cidade.', d: 'Boa pedida para uma noite especial. Reservem.', tags: ['perto', 'semmare', 'chuva'], s: 'andaza' },
   { id: 'salbrasa', t: 'comer', n: 'Sal e Brasa', onde: 'Cruz das Almas', preco: 'Faixa intermediária', cozinha: 'Churrasco em rodízio', nota: '4,4 no Tripadvisor, mais de 1,1 mil avaliações',
@@ -172,26 +214,26 @@ const ITENS = [
 ];
 
 // marés: [hora, altura]; clima: previsão consultada em 31/12
-PEDIDOS.forEach(function (p) { ITENS.forEach(function (i) { if (p[1].includes(i.id)) i.tags.push('pedido'); }); });
+PEDIDOS.forEach(function (p) { ITENS.forEach(function (i) { if (p[1].includes(i.id)) i.tags.push(['verde', 'barra', 'falesias', 'hibiscus'].includes(i.id) ? 'video' : 'pedido'); }); });
 const DIAS = [
   { k: '31', d: '31/12', s: 'qui', nome: 'Quinta, 31 de dezembro', min: 25, max: 30, chuva: 35, mare: [['03:38', 0.72], ['09:46', 1.71], ['16:05', 0.81]], noite: ['22:15', 1.65],
     r: 'Dia de chegar, passear por perto e escolher onde ver os fogos.', ideias: [
       ['Chegada sem pressa', 'Tudo a pé pela orla, voltando cedo para descansar antes da virada.', ['feirinha', 'vila', 'roda', 'fogos']],
       ['Praia de dia, festa à noite', 'Dá para ir ao Francês de manhã. Voltem antes das 16h, quando a orla começa a fechar.', ['frances', 'fogos']],
-      ['Virada mais calma', 'Jantar cedo perto da hospedagem e sair só para os fogos. Liguem hoje: muitas casas mudam horário e cardápio.', ['corais', 'janga', 'bodega', 'fogos']]] },
+      ['Virada mais calma', 'Almoço caprichado, descanso e só os fogos. Hoje o Janga vai até 16h e a Bodega até 18h, segundo o Google.', ['corais', 'janga', 'bodega', 'fogos']]] },
   { k: '1', d: '01/01', s: 'sex', nome: 'Sexta, 1º de janeiro', min: 25, max: 30, chuva: 30, mare: [['04:49', 0.66], ['10:55', 1.50], ['17:12', 0.67], ['23:29', 1.55]],
     r: 'Maré ruim para piscinas naturais. Melhor uma praia que funciona com o mar cheio.', ideias: [
-      ['Acordar tarde e ir ao Francês', 'Praia protegida e almoço sem hora na beira da lagoa.', ['frances', 'massagueira']],
+      ['Acordar tarde e ir ao Francês', 'Praia protegida e almoço sem hora na beira da lagoa.', ['frances', 'barra', 'massagueira']],
       ['Axé na orla', 'Manhã leve e tarde de trio elétrico. Decidam um ponto de encontro.', ['jatiuca', 'bell', 'vila']],
       ['Longe da muvuca', 'Beach club com cadeira, sombra e chuveiro no litoral norte.', ['ipioca', 'grazie']]] },
   { k: '2', d: '02/01', s: 'sáb', nome: 'Sábado, 2 de janeiro', min: 25, max: 30, chuva: 55, mare: [['06:01', 0.66], ['12:01', 1.53], ['18:27', 0.62]],
     r: 'Maré alta ao meio-dia. Litoral sul ou lagoa rendem mais que as piscinas.', ideias: [
-      ['Clássico do litoral sul', 'Mirante, coqueiral e banho no lado da lagoa. Saiam cedo: é sábado de alta temporada.', ['gunga', 'barra', 'bodega']],
+      ['Clássico do litoral sul', 'Mirante, coqueiral e banho no lado da lagoa. Saiam cedo: é sábado de alta temporada.', ['gunga', 'falesias', 'bodega']],
       ['Tarde de lagoa', 'Rendeiras antes do almoço e pôr do sol no catamarã.', ['pontal', 'ilhas', 'truck']],
       ['Se chover', 'Compras cobertas e um almoço comprido.', ['feirinha', 'catedral', 'cheiro']]] },
   { k: '3', d: '03/01', s: 'dom', nome: 'Domingo, 3 de janeiro', min: 26, max: 30, chuva: 45, mare: [['00:36', 1.56], ['07:01', 0.61], ['12:55', 1.59], ['19:19', 0.53]],
     r: 'Domingo é cheio nas praias famosas. Bom dia para o norte ou para um passeio com história.', ideias: [
-      ['Norte devagar', 'Ipioca de manhã e almoço francês em Garça Torta, na volta.', ['ipioca', 'luacheia']],
+      ['Norte devagar', 'Ipioca de manhã e almoço francês em Garça Torta, na volta.', ['ipioca', 'hibiscus', 'luacheia']],
       ['História e praia', 'O museu de Marechal abre aos domingos e fica a poucos minutos do Francês.', ['marechal', 'frances', 'massagueira']],
       ['Rio de um lado, mar do outro', 'Para quem quer um cenário diferente. Confirmem se abre.', ['marape', 'salbrasa']]] },
   { k: '4', d: '04/01', s: 'seg', nome: 'Segunda, 4 de janeiro', min: 26, max: 31, chuva: 10, mare: [['01:29', 1.60], ['07:49', 0.54], ['13:40', 1.67], ['20:06', 0.43]],
@@ -213,13 +255,14 @@ const DIAS = [
 const ANTES = ['21:04', 1.85], DEPOIS = ['03:29', 1.80]; // 30/12 e 7/1, para fechar a curva
 
 const AVISOS = [
+  ['O vídeo é ótimo, mas a ordem muda', 'Ele põe Pajuçara no primeiro dia e Maragogi no terceiro, se a maré ajudar. Nas datas de vocês ela não ajuda: 0,81 m no dia 31 e 0,66 m no dia 2. Por isso as duas foram para os dias 6 e 5. O resto do roteiro cabe inteiro.', 'video'],
   ['Virada: a orla fecha às 16h', 'No dia 31, os bloqueios na Pajuçara começam às 16h e aumentam conforme o movimento. O trânsito volta aos poucos a partir das 2h. Quem for de carro deve estacionar antes. Combinem um ponto de encontro.', 'a24'],
   ['Fogos: as fontes divergem', 'O guia mais recente cita três pontos de queima: letreiro Eu Amo Maceió, perto do Maceió Mar Hotel e Benedito Bentes. Outras notícias falam em cinco. Confirmem nas redes da Prefeitura.', 'a24'],
   ['Onde não entrar no mar', 'No boletim do IMA com coletas de 21 e 22 de dezembro, estavam impróprios em Maceió: dois trechos da Praia da Avenida e um da Ponta Verde, na Av. Sílvio Carlos Viana, em frente à corretora Márcio Raposo. Fora da cidade: pontos em Maragogi, o Rio Niquim (Barra de São Miguel), o Rio Tatuamunha e o Rio São Francisco em Piaçabuçu e Penedo.', 'agua'],
   ['Choveu forte? Esperem 24 horas', 'Depois da chuva, evitem banho perto de rios, canais e saídas de água. O IMA publica boletim novo toda semana.', 'agua'],
   ['Piscinas naturais: 5 e 6 de janeiro', 'A referência é maré de até 0,5 m. De 31 a 3 ela não chega lá durante o dia, e no dia 4 fica no limite, às 7h49. Desconfiem de quem vender o passeio como perfeito nos primeiros dias.', 'mare'],
   ['Preços mudam na alta temporada', 'Quase todos os valores aqui são de setembro a novembro de 2026, e alguns são mais antigos. Usem como referência e fechem o preço antes de embarcar ou sentar.', 'roteiro'],
-  ['Restaurantes em 31/12 e 1º/1', 'Não encontramos uma lista confiável de quem abre nesses dias. Liguem ou vejam o Instagram da casa antes de sair.', 'virada'],
+  ['Restaurantes em 31/12 e 1º/1', 'Pelo Google, no dia 31: Janga até 16h, Bodega do Sertão até 18h, Lopana até 18h e TruckZone fechado. No dia 1º, Lopana fechado. Os demais não informam horário especial, então liguem antes.', 'google'],
   ['Museu Théo Brandão fechado', 'Aparece em muitos guias, mas estava sem visitação desde agosto de 2025, sem reabertura anunciada até novembro de 2026.', 'museu'],
   ['Emergência', 'SAMU 192, Bombeiros 193, Polícia 190. Na virada, as UPAs do Trapiche e do Benedito Bentes ficam de retaguarda.', 'a24']
 ];
